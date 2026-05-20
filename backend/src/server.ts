@@ -218,7 +218,11 @@ app.get('/api/stats', async (req, res) => {
   }
 });
 
-// Start listening
-app.listen(PORT, () => {
-  console.log(`🚀 ScanRater Backend Server is live on http://localhost:${PORT}`);
-});
+// Start listening (only when not running in Vercel Serverless environment)
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`🚀 ScanRater Backend Server is live on http://localhost:${PORT}`);
+  });
+}
+
+export default app;
