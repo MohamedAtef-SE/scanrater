@@ -1,0 +1,42 @@
+// This is your Prisma schema file.
+// For zero-setup local development, we use "sqlite" with a local file.
+// To switch to your live, global cloud PostgreSQL (Supabase/Neon) for production:
+// 1. Change provider from "sqlite" to "postgresql"
+// 2. Change url from "file:./dev.db" to env("DATABASE_URL")
+// 3. Create a .env file with your cloud connection string: DATABASE_URL="your-supabase-connection-string"
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Product Model (stores details of a supermarket product)
+model Product {
+  id          String   @id @default(uuid())
+  barcode     String   @unique                  // Index on scanned barcode
+  name        String
+  brand       String
+  category    String
+  imageUrl    String?                           // Product photo URL
+  description String?
+  nutriScore  String?                           // Imported health indicator (e.g. A, B, C)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  reviews     Review[]                          // One-to-many relationship with reviews
+}
+
+// Review Model (stores reviews and star ratings by shoppers)
+model Review {
+  id        String   @id @default(uuid())
+  rating    Int      // 1 to 5 stars
+  comment   String
+  userName  String   // Profile username of the reviewer
+  tags      String   // Comma-separated descriptors (e.g. "Great Value, Healthy")
+  createdAt DateTime @default(now())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
